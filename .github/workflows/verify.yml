@@ -1,0 +1,30 @@
+name: Fixture verification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: grep -q '^valid fixture' fixture.txt
+  evidence:
+    name: Executor Result Validation
+    runs-on: ubuntu-latest
+    steps:
+      - run: test -n "$GITHUB_SHA"
+  merge-gate:
+    name: Merge Gate
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$GITHUB_BASE_REF" = main
+  protocol:
+    name: P0 Protocol
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$GITHUB_EVENT_NAME" = pull_request

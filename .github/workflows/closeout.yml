@@ -1,0 +1,19 @@
+name: Fixture merge closeout
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the exact merged commit
+        env:
+          EVENT_ACTOR: ${{ github.actor }}
+        run: jq -n --arg sha "$GITHUB_SHA" --arg actor "$EVENT_ACTOR" '{merge_sha:$sha, actor:$actor}' > receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixture-closeout-${{ github.sha }}
+          path: receipt.json
+          retention-days: 1

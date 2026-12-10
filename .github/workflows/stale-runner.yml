@@ -1,0 +1,27 @@
+name: Fixture stale Actions actor
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  deny-state:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVISION: ${{ inputs.revision }}
+    steps:
+      - name: Refuse a generic workflow token on the protected authority ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/heads/agent-os/lane-state" --method PATCH --raw-field sha="$REVISION" >result 2>&1; then
+            echo "Unexpected state update"
+            exit 1
+          fi
+          cat result
+          grep -Eqi 'protected|violation|update.*restrict|GH013' result
